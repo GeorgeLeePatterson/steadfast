@@ -1,0 +1,104 @@
+[package]
+name = "steadfast"
+version = "0.1.0"
+edition = "2024"
+authors = ["George Lee Patterson <patterson.george@gmail.com>"]
+description = "Various structures and traits providing tokio buffer capabilities to a wide variety of use cases"
+license = "Apache-2.0"
+keywords = ["buffers", "io", "retry", "seek", "bytes"]
+categories = ["data-structures", "network-programming"]
+repository = "https://github.com/georgeleepatterson/steadfast"
+homepage = "https://github.com/georgeleepatterson/steadfast"
+documentation = "https://docs.rs/steadfast"
+
+[features]
+
+[dependencies]
+async-compression = { version = "0.4", features = [
+    "tokio", "gzip", "brotli", "zstd", "deflate", "xz"
+] }
+bytes = "1.11.0"
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+pin-project = "1"
+rand = "0.9"
+reqwest = { version = "0.12", features = [
+    "default-tls",
+    "deflate",
+    "brotli",
+    "gzip",
+    "zstd",
+    "json",
+    "rustls-tls",
+    "native-tls",
+    "stream",
+] }
+tracing = "0.1"
+tokio = { version = "1", features = ["bytes", "fs", "io-util"] }
+
+# Optional
+serde = { version = "1", features = ["derive", "std", "rc"], optional = true }
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+# Detects large stack-allocated futures that may cause stack overflow crashes (see threshold in clippy.toml)
+large_futures = "warn"
+clone_on_ref_ptr = "warn"
+must_use_candidate = "allow"
+
+[lints.rust]
+unused_imports = "deny"
+elided_lifetimes_in_paths = "deny"
+explicit_outlives_requirements = "warn"
+let_underscore_drop = "warn"
+missing_copy_implementations = "warn"
+redundant_lifetimes = "warn"
+rust_2024_incompatible_pat = "warn"
+single_use_lifetimes = "warn"
+trivial_numeric_casts = "warn"
+unit_bindings = "warn"
+unnameable_types = "warn"
+unreachable_pub = "warn"
+unsafe_op_in_unsafe_fn = "warn"
+unused_crate_dependencies = "warn"
+unused_import_braces = "warn"
+unused_lifetimes = "warn"
+unused_macro_rules = "warn"
+unused_results = "warn"
+unused_qualifications = "warn"
+variant_size_differences = "warn"
+
+[profile.release-with-debug]
+inherits = "release"
+debug = "full"
+
+[profile.release-lto]
+inherits = "release"
+lto = true
+opt-level = 3
+codegen-units = 1
+
+[profile.instruments]
+inherits = "release"
+debug = "full"
+lto = "off"
+codegen-units = 16       # default
+opt-level = 2
+debug-assertions = false
+incremental = false
+
+[profile.release-with-debug.package."*"]
+debug = "full"
+
+[profile.instruments.package."*"]
+debug = "full"
+
+[profile.ci]
+inherits = "dev"
+incremental = false
+
+# ci turns off debug info, etc. for dependencies to allow for smaller binaries making caching more effective
+[profile.ci.package."*"]
+debug = false
+debug-assertions = false
+strip = "debuginfo"
+incremental = false
